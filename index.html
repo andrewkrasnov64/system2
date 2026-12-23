@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пример страницы</title>
+<style>
+    :root {
+        --bg: #ffffff;
+        --text: #222222;
+        --panel: #f5f7fa;
+        --border: #dddddd;
+        --accent: #1976d2;
+        --accent-soft: #e3f2fd;
+        --muted: #666666;
+        --danger: #d32f2f;
+    }
+    body.dark {
+        --bg: #1e1e2f;
+        --text: #eaeaea;
+        --panel: #2a2a3d;
+        --border: #444460;
+        --accent: #64b5f6;
+        --accent-soft: #26374d;
+        --muted: #a0a0b0;
+        --danger: #ef5350;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition: background 0.3s, color 0.3s;
+        min-height: 100vh;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+    #langButtons { display: flex; gap: 6px; }
+    .lang-btn {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent-soft); border-color: var(--accent); }
+    #themeBtn {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 10px;
+        cursor: pointer;
+    }
+
+    /* ---------- Панель добавления языка ---------- */
+    .lang-panel {
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+        padding: 14px 20px;
+    }
+    .lang-panel h3 { margin-bottom: 6px; font-size: 16px; }
+    .lang-panel .hint { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .lang-panel form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    .lang-panel input {
+        flex: 1 1 180px;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+    }
+    .lang-panel button {
+        padding: 8px 16px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .custom-lang-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        font-size: 14px;
+    }
+    .custom-lang-row .del {
+        background: none;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        border-radius: 6px;
+        padding: 3px 10px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    nav.tabs {
+        display: flex;
+        gap: 4px;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--border);
+    }
+    nav.tabs button {
+        background: transparent;
+        color: var(--muted);
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+    nav.tabs button.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+    }
+
+    main { padding: 24px 20px; }
+    section.tab-page { display: none; }
+    section.tab-page.active { display: block; }
+
+    h1 { margin-bottom: 12px; }
+    p.lead { color: var(--muted); }
+
+    /* ---------- Справочник ---------- */
+    .dir-form {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    #respFields { display: contents; }
+    .dir-form input {
+        flex: 1 1 160px;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+    }
+    .dir-form button {
+        padding: 8px 18px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .dir-item {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    .dir-item .trig { font-weight: 600; }
+    .dir-item .resp { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .dir-item .del {
+        background: none;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    .dir-hint { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+    /* ---------- Сброс ---------- */
+    .reset-zone {
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px dashed var(--border);
+    }
+    .reset-btn {
+        background: none;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        border-radius: 6px;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .reset-btn:hover { background: var(--danger); color: #fff; }
+    .reset-hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+    /* ---------- Чат ---------- */
+    #chatWidget {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 320px;
+        max-height: 440px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 50;
+    }
+    #chatWidget.open { display: flex; }
+    #chatHeader {
+        padding: 10px 14px;
+        background: var(--accent);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+    }
+    #chatHeader button {
+        background: transparent;
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        font-size: 18px;
+    }
+    #chatMessages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: var(--bg);
+        min-height: 220px;
+    }
+    .msg {
+        max-width: 80%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.4;
+        word-wrap: break-word;
+    }
+    .msg.user {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+        align-self: flex-start;
+        background: var(--accent-soft);
+        color: var(--text);
+        border-bottom-left-radius: 4px;
+    }
+    #chatInputRow {
+        display: flex;
+        gap: 6px;
+        padding: 10px;
+        border-top: 1px solid var(--border);
+        background: var(--panel);
+    }
+    #chatInput {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+    }
+    #chatSend {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        cursor: pointer;
+    }
+    #chatToggleBtn {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 49;
+    }
+	
+	#clock {
+      font-weight: bold;
+      color: var(--text, #222);
+    }
+	.chat-layout {
+      display: flex;
+      flex: 1;
+      gap: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #contacts {
+      width: 110px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .contact {
+      padding: 6px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .contact:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .contact.active {
+      background: rgba(0, 0, 0, 0.15);
+      font-weight: bold;
+    }
+
+    /* ---------- Регистрация ---------- */
+    .reg-form {
+        max-width: 360px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .reg-form input[type="email"],
+    .reg-form input[type="text"],
+    .reg-form input[type="password"] {
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+    }
+    .reg-check {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 14px;
+        color: var(--muted);
+        cursor: pointer;
+    }
+    .reg-form button {
+        padding: 10px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    #regStatus { margin-top: 10px; font-size: 14px; }
+    #regStatus.err { color: var(--danger); }
+
+    /* ---------- Замок и админ-панель ---------- */
+    #lockScreen {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+    }
+    body.locked > *:not(#lockScreen):not(#adminPanel) { display: none !important; }
+    .lock-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px 24px;
+        max-width: 380px;
+        width: 90%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    .lock-card input {
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+    }
+    .lock-card > button {
+        padding: 8px 14px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    #lockMsg { font-size: 14px; color: var(--danger); min-height: 18px; }
+    #adminPanel {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 110;
+    }
+    .admin-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .admin-row span {
+        flex: 1;
+        text-align: left;
+        word-break: break-all;
+        font-size: 14px;
+    }
+    .admin-row button {
+        padding: 4px 10px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        white-space: nowrap;
+    }
+    .admin-row button.del { background: var(--danger); }
+    .admin-close {
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .lock-card h3 { margin-top: 8px; font-size: 15px; text-align: left; }
+</style>
+</head>
+
+<body>
+
+<!-- Экран-замок: доступ только после одобрения заявки -->
+<div id="lockScreen">
+    <div class="lock-card">
+        <h2 id="lockTitle" onclick="clockClick()">Закрытая зона</h2>
+        <p id="lockHint" style="font-size:14px; color:var(--muted);">Введите почту...</p>
+        <input type="email" id="lockEmail" placeholder="Почта">
+        <button id="lockEnter" onclick="tryLogin()">Войти</button>
+        <button id="lockApply" onclick="submitApplication()">Подать заявку</button>
+        <p id="lockMsg"></p>
+    </div>
+</div>
+
+<div id="clock" onclick="clockClick()">00:00:00</div>
+
+<header>
+    <div id="langButtons"></div>
+    <div style="display:flex; gap:6px;">
+        <button id="themeBtn" onclick="toggleTheme()">🌙</button>
+        <button id="logoutBtn" onclick="logout()" style="display:none">Выйти</button>
+    </div>
+</header>
+
+<!-- Панель добавления языка -->
+<div id="langPanel" class="lang-panel" style="display:none">
+    <h3 id="langPanelTitle">Добавить язык</h3>
+    <p class="hint" id="langPanelHint">Нужен только код и название, остальное — по желанию: если перевода нет, страница возьмёт английский вариант.</p>
+    <form onsubmit="addLang(event)">
+        <input type="text" id="newLangCode" placeholder="Код (например de)" pattern="[a-z]{2,5}" required>
+        <input type="text" id="newLangName" placeholder="Название (например Deutsch)" required>
+        <input type="text" id="newLangTitle" placeholder="Заголовок страницы (необязательно)">
+        <input type="text" id="newLangLead" placeholder="Подпись под заголовком (необязательно)">
+        <input type="text" id="newLangChat" placeholder="Приветствие в чате (необязательно)">
+        <input type="text" id="newLangNoMatch" placeholder="Ответ «не найдено» (необязательно)">
+        <button type="submit" id="langSaveBtn">Добавить язык</button>
+    </form>
+    <div id="customLangList"></div>
+</div>
+
+<nav class="tabs">
+    <button id="tabMain" class="active" onclick="showTab('main')">Главная</button>
+    <button id="tabDir" onclick="showTab('dir')">Справочник</button>
+    <button id="tabReg" onclick="showTab('reg')">Регистрация</button>
+</nav>
+
+<main>
+    <section id="page-main" class="tab-page active">
+        <h1 id="mainTitle">Hello, world</h1>
+        <p class="lead" id="mainLead">This is a simple example.</p>
+        <button id="okBtn" style="margin-top:16px; padding:8px 20px; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer;">OK</button>
+    </section>
+
+    <section id="page-dir" class="tab-page">
+        <h1 id="dirTitle">Справочник</h1>
+        <p class="dir-hint" id="dirHint">Здесь можно добавлять правила «фраза → ответ» для чата.</p>
+
+        <form class="dir-form" onsubmit="addRule(event)">
+            <input type="text" id="dirTrig" placeholder="Триггер (фраза)" required>
+            <div id="respFields"></div>
+            <button type="submit" id="dirAddBtn">Добавить</button>
+        </form>
+
+        <div id="dirList"></div>
+
+        <div class="reset-zone">
+            <button class="reset-btn" id="resetBtn" onclick="resetData()">Сбросить данные</button>
+            <p class="reset-hint" id="resetHint">Удалит правила, добавленные языки и вернёт тему по умолчанию.</p>
+        </div>
+    </section>
+
+    <section id="page-reg" class="tab-page">
+        <h1 id="regTitle">Регистрация</h1>
+        <iframe
+            src="https://app.leadformcraft.ru/f/01a2a394-f3c4-7ce1-aa13-79cb6c1fc55c"
+            width="100%"
+            height="760"
+            style="border:0; max-width:480px;">
+        </iframe>
+    </section>
+</main>
+
+<!-- Плавающий чат -->
+<button id="chatToggleBtn" onclick="toggleChat()">💬</button>
+<div id="chatWidget">
+    <div id="chatHeader">
+        <span id="chatTitle">Чат</span>
+        <button onclick="toggleChat()">✕</button>
+    </div>
+
+    <div class="chat-layout">
+        <!-- Список контактов -->
+        <div id="contacts"></div>
+        <div id="chatMessages"></div>
+    </div>
+
+    <div id="chatInputRow">
+        <input type="text" id="chatInput" placeholder="Сообщение..."
+               onkeydown="if(event.key==='Enter') sendMsg()">
+        <button id="chatSend" onclick="sendMsg()">➤</button>
+    </div>
+</div>
+
+
+<!-- Админ-панель: открывается 5 быстрыми кликами по часам (или по заголовку замка) -->
+<div id="adminPanel">
+    <div class="lock-card">
+        <h2 id="adminTitle">Админ-панель</h2>
+        <div class="admin-row">
+            <input type="text" id="adminAddInput" placeholder="Почта или логин">
+            <button id="adminAddBtn" onclick="adminAdd()">Одобрить</button>
+        </div>
+        <h3 id="adminPendingTitle">Заявки на одобрение</h3>
+        <div id="adminPending"></div>
+        <h3 id="adminApprovedTitle">Одобренные пользователи</h3>
+        <div id="adminApproved"></div>
+        <button class="admin-close" id="adminCloseBtn" onclick="closeAdmin()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    /* ---------- Хранилище ---------- */
+    function loadJSON(key, def) {
+        try {
+            const raw = localStorage.getItem(key);
+            const v = raw ? JSON.parse(raw) : def;
+            return v;
+        } catch (e) { return def; }
+    }
+    function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    /* ---------- Языки ---------- */
+    let customLangs = loadJSON("customLangs", {});
+    if (!customLangs || typeof customLangs !== "object") customLangs = {};
+
+    let chatLang = "en";
+
+    const i18n = {
+        ru: {
+            name: "Русский",
+            mainTitle: "Привет, мир",
+            mainLead:  "Это простой пример.",
+            tabMain:   "Главная",
+            tabDir:    "Справочник",
+            dirTitle:  "Справочник",
+            dirHint:   "Здесь можно добавлять правила «фраза → ответ» для чата.",
+            dirTrig:   "Триггер (фраза)",
+            respLabel: "Ответ",
+            dirAddBtn: "Добавить",
+            dirDelBtn: "Удалить",
+            dirEmpty:  "Пока нет правил. Добавьте первое выше.",
+            builtin:   "встроенное",
+            chatTitle: "Чат",
+            chatPh:    "Сообщение...",
+            chatEmpty: "Привет! Спросите что-нибудь — я отвечу по правилам из «Справочника».",
+            noMatch:   "Я не нашёл подходящего ответа в справочнике.",
+            langPanelTitle: "Добавить язык",
+            langPanelHint:  "Нужен только код и название, остальное — по желанию: если перевода нет, страница возьмёт английский вариант.",
+            phCode:    "Код (например de)",
+            phName:    "Название (например Deutsch)",
+            phTitle:   "Заголовок страницы (необязательно)",
+            phLead:    "Подпись под заголовком (необязательно)",
+            phChat:    "Приветствие в чате (необязательно)",
+            phNoMatch: "Ответ «не найдено» (необязательно)",
+            langSaveBtn: "Добавить язык",
+            langRemove:  "Удалить",
+            resetBtn:    "Сбросить данные",
+            resetHint:   "Удалит правила, добавленные языки и вернёт тему по умолчанию.",
+            resetConfirm:"Сбросить все данные? Правила, добавленные языки и тема вернутся к настройкам по умолчанию.",
+            tabReg:    "Регистрация",
+            regTitle:  "Регистрация",
+            phEmail:   "Почта",
+            phLogin:   "Логин",
+            phPass:    "Пароль",
+            phPass2:   "Повторите пароль",
+            regAgree:  "Даю согласие на обработку персональных данных",
+            regBtn:    "Зарегистрироваться",
+            regErrEmail: "Введите корректную почту.",
+            regErrPass:  "Пароли не совпадают.",
+            regErrAgree: "Нужно согласие на обработку персональных данных.",
+            regOk:       "Откроется почтовая программа — отправьте письмо, чтобы завершить регистрацию.",
+                        regSubject:  "Регистрация: ",
+            lockTitle: "Закрытая зона",
+            lockHint: "Введите почту, указанную при регистрации. Доступ откроется после одобрения заявки администратором.",
+            lockPh: "Почта",
+            lockEnter: "Войти",
+            lockApply: "Подать заявку",
+            lockPending: "Эта почта пока не одобрена. Подайте заявку и дождитесь решения администратора.",
+            lockApplied: "Заявка отправлена! Ожидайте одобрения.",
+            lockEmpty: "Введите почту.",
+            logoutBtn: "Выйти",
+            adminPassPrompt: "Пароль администратора:",
+            adminDenied: "Неверный пароль администратора.",
+            adminTitle: "Админ-панель",
+            adminAddPh: "Почта или логин нового пользователя",
+            adminAddBtn: "Одобрить и добавить",
+            adminPendingTitle: "Заявки на одобрение",
+            adminApprovedTitle: "Одобренные пользователи",
+            adminEmpty: "Пока пусто",
+            adminClose: "Закрыть"
+        },
+        en: {
+            name: "English",
+            mainTitle: "Hello, world",
+            mainLead:  "This is a simple example.",
+            tabMain:   "Main",
+            tabDir:    "Reference",
+            dirTitle:  "Reference",
+            dirHint:   "Here you can add \u201Cphrase \u2192 answer\u201D rules for the chat.",
+            dirTrig:   "Trigger (phrase)",
+            respLabel: "Answer",
+            dirAddBtn: "Add",
+            dirDelBtn: "Delete",
+            dirEmpty:  "No rules yet. Add the first one above.",
+            builtin:   "builtin",
+            chatTitle: "Chat",
+            chatPh:    "Message...",
+            chatEmpty: "Hi! Ask something — I will answer using the rules from the Reference tab.",
+            noMatch:   "I could not find a matching answer in the reference.",
+            langPanelTitle: "Add a language",
+            langPanelHint:  "Only the code and name are required; the rest is optional — missing translations fall back to English.",
+            phCode:    "Code (e.g. de)",
+            phName:    "Name (e.g. Deutsch)",
+            phTitle:   "Page title (optional)",
+            phLead:    "Subtitle (optional)",
+            phChat:    "Chat greeting (optional)",
+            phNoMatch: "\u201CNo match\u201D answer (optional)",
+            langSaveBtn: "Add language",
+            langRemove:  "Delete",
+            resetBtn:    "Reset data",
+            resetHint:   "Removes the rules and added languages, and restores the default theme.",
+            resetConfirm:"Reset all data? Rules, added languages and the theme will be restored to defaults.",
+            tabReg:    "Registration",
+            regTitle:  "Registration",
+            phEmail:   "Email",
+            phLogin:   "Login",
+            phPass:    "Password",
+            phPass2:   "Repeat password",
+            regAgree:  "I agree to the processing of personal data",
+            regBtn:    "Register",
+            regErrEmail: "Enter a valid email.",
+            regErrPass:  "Passwords do not match.",
+            regErrAgree: "Consent to data processing is required.",
+            regOk:       "Your mail program will open — send the letter to complete the registration.",
+            regSubject:  "Registration: ",
+            lockTitle: "Restricted area",
+            lockHint: "Enter the email you used at registration. Access opens after an administrator approves the request.",
+            lockPh: "Email",
+            lockEnter: "Enter",
+            lockApply: "Apply for access",
+            lockPending: "This email is not approved yet. Submit a request and wait for the administrator.",
+            lockApplied: "Request submitted! Wait for approval.",
+            lockEmpty: "Enter your email.",
+            logoutBtn: "Log out",
+            adminPassPrompt: "Administrator password:",
+            adminDenied: "Wrong administrator password.",
+            adminTitle: "Admin panel",
+            adminAddPh: "Email or login of a new user",
+            adminAddBtn: "Approve and add",
+            adminPendingTitle: "Pending requests",
+            adminApprovedTitle: "Approved users",
+            adminEmpty: "Empty for now",
+            adminClose: "Close"
+        }
+    };
+
+    function langCodes() {
+        return ["en", "ru"].concat(Object.keys(customLangs));
+    }
+
+    /* Переводы для любого языка: свои -> английские */
+    function getT(code) {
+        if (i18n[code]) return i18n[code];
+        const base = Object.assign({}, i18n.en);
+        const c = customLangs[code] || {};
+        ["mainTitle", "mainLead", "chatEmpty", "noMatch"].forEach(k => {
+            if (c[k]) base[k] = c[k];
+        });
+        base.name = c.name || code.toUpperCase();
+        return base;
+    }
+
+    function renderLangButtons() {
+        const box = document.getElementById("langButtons");
+        box.innerHTML = "";
+        langCodes().forEach(code => {
+            const b = document.createElement("button");
+            b.className = "lang-btn" + (code === chatLang ? " active" : "");
+            b.textContent = code.toUpperCase();
+            b.onclick = () => setLang(code);
+            box.appendChild(b);
+        });
+        const plus = document.createElement("button");
+        plus.className = "lang-btn";
+        plus.textContent = "＋";
+        plus.onclick = () => toggleLangPanel();
+        box.appendChild(plus);
+    }
+
+    function toggleLangPanel() {
+        const p = document.getElementById("langPanel");
+        p.style.display = (p.style.display === "none") ? "block" : "none";
+        renderLangPanel();
+    }
+
+    function renderLangPanel() {
+        const t = getT(chatLang);
+        document.getElementById("langPanelTitle").textContent = t.langPanelTitle;
+        document.getElementById("langPanelHint").textContent = t.langPanelHint;
+        document.getElementById("newLangCode").placeholder = t.phCode;
+        document.getElementById("newLangName").placeholder = t.phName;
+        document.getElementById("newLangTitle").placeholder = t.phTitle;
+        document.getElementById("newLangLead").placeholder = t.phLead;
+        document.getElementById("newLangChat").placeholder = t.phChat;
+        document.getElementById("newLangNoMatch").placeholder = t.phNoMatch;
+        document.getElementById("langSaveBtn").textContent = t.langSaveBtn;
+
+        const list = document.getElementById("customLangList");
+        list.innerHTML = "";
+        Object.keys(customLangs).forEach(code => {
+            const row = document.createElement("div");
+            row.className = "custom-lang-row";
+            const label = document.createElement("span");
+            label.textContent = code.toUpperCase() + " — " + (customLangs[code].name || code);
+            const del = document.createElement("button");
+            del.className = "del";
+            del.textContent = t.langRemove;
+            del.onclick = () => removeLang(code);
+            row.appendChild(label);
+            row.appendChild(del);
+            list.appendChild(row);
+        });
+    }
+
+    function addLang(e) {
+        e.preventDefault();
+        const codeEl = document.getElementById("newLangCode");
+        const code = codeEl.value.trim().toLowerCase();
+        if (!/^[a-z]{2,5}$/.test(code) || i18n[code] || customLangs[code]) return;
+
+        customLangs[code] = {
+            name:     document.getElementById("newLangName").value.trim(),
+            mainTitle: document.getElementById("newLangTitle").value.trim(),
+            mainLead:  document.getElementById("newLangLead").value.trim(),
+            chatEmpty: document.getElementById("newLangChat").value.trim(),
+            noMatch:   document.getElementById("newLangNoMatch").value.trim()
+        };
+        saveJSON("customLangs", customLangs);
+
+        codeEl.value = "";
+        ["newLangName", "newLangTitle", "newLangLead", "newLangChat", "newLangNoMatch"].forEach(id => {
+            document.getElementById(id).value = "";
+        });
+        setLang(code);
+        toggleLangPanel();
+    }
+
+    function removeLang(code) {
+        delete customLangs[code];
+        saveJSON("customLangs", customLangs);
+        if (chatLang === code) setLang("en");
+        else setLang(chatLang);
+    }
+
+    function setLang(lang) {
+        chatLang = lang;
+        document.documentElement.lang = lang;
+        try { localStorage.setItem("curLang", lang); } catch (e) {}
+        renderLangButtons();
+
+        const t = getT(lang);
+        document.getElementById("mainTitle").textContent = t.mainTitle;
+        document.getElementById("mainLead").textContent  = t.mainLead;
+        document.getElementById("tabMain").textContent   = t.tabMain;
+        document.getElementById("tabDir").textContent    = t.tabDir;
+        document.getElementById("dirTitle").textContent  = t.dirTitle;
+        document.getElementById("dirHint").textContent   = t.dirHint;
+        document.getElementById("dirTrig").placeholder   = t.dirTrig;
+        document.getElementById("dirAddBtn").textContent = t.dirAddBtn;
+        document.getElementById("chatTitle").textContent = t.chatTitle;
+        document.getElementById("chatInput").placeholder = t.chatPh;
+        document.getElementById("resetBtn").textContent  = t.resetBtn;
+        document.getElementById("resetHint").textContent = t.resetHint;
+        document.getElementById("tabReg").textContent       = t.tabReg;
+        document.getElementById("regTitle").textContent      = t.regTitle;
+        updateLockTexts();
+
+        renderRespFields();
+        renderDir();
+        renderLangPanel();
+        renderChat();
+    }
+
+    /* ---------- Тема ---------- */
+    function toggleTheme() {
+        document.body.classList.toggle("dark");
+        const dark = document.body.classList.contains("dark");
+        document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
+        try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+
+    /* ---------- Вкладки ---------- */
+    function showTab(name) {
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.getElementById("page-" + name).classList.add("active");
+        const tabIds = { main: "tabMain", dir: "tabDir", reg: "tabReg" };
+        document.getElementById(tabIds[name] || "tabMain").classList.add("active");
+    }
+
+    /* ---------- Справочник: правила ---------- */
+    /* Старый формат {ru, en} автоматически переводится в {resp: {ru, en}} */
+    function normalizeRules(arr) {
+        return (Array.isArray(arr) ? arr : []).map(r => {
+            if (r && r.resp) return r;
+            return { trig: r.trig || "", resp: { ru: r.ru || "", en: r.en || "" }, builtin: !!r.builtin };
+        });
+    }
+
+    let userRules = null;
+    function loadRules() {
+        if (userRules) return userRules;
+        userRules = normalizeRules(loadJSON("chatRules", []));
+        return userRules;
+    }
+    function saveRules() {
+        saveJSON("chatRules", userRules);
+    }
+
+    const builtinRules = [
+        { trig: "hello",  resp: { en: "Hello! How can I help you?",  ru: "Привет! Чем могу помочь?" }, builtin: true },
+        { trig: "привет", resp: { en: "Hello! How can I help you?",  ru: "Привет! Чем могу помочь?" }, builtin: true }
+    ];
+
+    function renderRespFields() {
+        const box = document.getElementById("respFields");
+        box.innerHTML = "";
+        langCodes().forEach(code => {
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.id = "resp_" + code;
+            inp.placeholder = getT(code).respLabel + " (" + code.toUpperCase() + ")";
+            box.appendChild(inp);
+        });
+    }
+
+    function addRule(e) {
+        e.preventDefault();
+        const trig = document.getElementById("dirTrig").value.trim().toLowerCase();
+        const resp = {};
+        langCodes().forEach(code => {
+            const el = document.getElementById("resp_" + code);
+            if (el && el.value.trim()) resp[code] = el.value.trim();
+        });
+        if (!trig || Object.keys(resp).length === 0) return;
+
+        loadRules();
+        userRules.push({ trig: trig, resp: resp, builtin: false });
+        saveRules();
+
+        document.getElementById("dirTrig").value = "";
+        langCodes().forEach(code => {
+            const el = document.getElementById("resp_" + code);
+            if (el) el.value = "";
+        });
+        renderDir();
+    }
+
+    function delRule(idx) {
+        loadRules();
+        userRules.splice(idx, 1);
+        saveRules();
+        renderDir();
+    }
+
+    function renderDir() {
+        const list = document.getElementById("dirList");
+        list.innerHTML = "";
+        const all = builtinRules.concat(loadRules());
+        const t = getT(chatLang);
+
+        if (all.length === 0) {
+            const p = document.createElement("p");
+            p.textContent = t.dirEmpty;
+            list.appendChild(p);
+            return;
+        }
+
+        let userIdx = -1;
+        all.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "dir-item";
+
+            const info = document.createElement("div");
+            const trigEl = document.createElement("div");
+            trigEl.className = "trig";
+            trigEl.textContent = "«" + r.trig + "»";
+            const respEl = document.createElement("div");
+            respEl.className = "resp";
+            const parts = [];
+            Object.keys(r.resp || {}).forEach(code => {
+                if (r.resp[code]) parts.push(code.toUpperCase() + ": " + r.resp[code]);
+            });
+            respEl.textContent = parts.join("  |  ");
+            info.appendChild(trigEl);
+            info.appendChild(respEl);
+            if (r.builtin) {
+                const tag = document.createElement("span");
+                tag.style.opacity = "0.6";
+                tag.style.fontSize = "12px";
+                tag.textContent = " (" + t.builtin + ")";
+                trigEl.appendChild(tag);
+            }
+
+            div.appendChild(info);
+
+            if (!r.builtin) {
+                userIdx++;
+                const del = document.createElement("button");
+                del.className = "del";
+                del.textContent = t.dirDelBtn;
+                del.onclick = () => delRule(userIdx);
+                div.appendChild(del);
+            }
+            list.appendChild(div);
+        });
+    }
+
+    /* ---------- Чат ---------- */
+    let chatHistory = loadJSON("chatHistory", [{ type: "welcome" }]);
+    if (!Array.isArray(chatHistory) || chatHistory.length === 0) chatHistory = [{ type: "welcome" }];
+
+    function toggleChat() {
+        document.getElementById("chatWidget").classList.toggle("open");
+        document.getElementById("chatToggleBtn").style.display =
+            document.getElementById("chatWidget").classList.contains("open") ? "none" : "block";
+    }
+
+    function renderChat() {
+        const box = document.getElementById("chatMessages");
+        if (!box) return;
+        box.innerHTML = "";
+        const t = getT(chatLang);
+        chatHistory.forEach(m => {
+            let text = "";
+            if (m.type === "welcome") text = t.chatEmpty;
+            else if (m.type === "user") text = m.text;
+            else if (m.type === "nomatch") text = t.noMatch;
+            else if (m.type === "bot") {
+                const resp = m.resp || {};
+                text = resp[chatLang] || resp.ru || resp.en || "";
+            }
+            const div = document.createElement("div");
+            div.className = "msg " + (m.type === "user" ? "user" : "bot");
+            div.textContent = text;
+            box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function findAnswer(text) {
+        const lower = text.toLowerCase();
+        const all = builtinRules.concat(loadRules());
+        for (const r of all) {
+            if (lower.includes(r.trig.toLowerCase())) {
+                return r.resp || null;
+            }
+        }
+        return null;
+    }
+
+    function sendMsg() {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        chatHistory.push({ type: "user", text: text });
+        saveJSON("chatHistory", chatHistory);
+        renderChat();
+        input.value = "";
+
+        setTimeout(() => {
+            const resp = findAnswer(text);
+            if (resp) chatHistory.push({ type: "bot", resp: resp });
+            else chatHistory.push({ type: "nomatch" });
+            saveJSON("chatHistory", chatHistory);
+            renderChat();
+        }, 300);
+    }
+
+    /* ---------- Сброс данных ---------- */
+    function resetData() {
+        const t = getT(chatLang);
+        if (!confirm(t.resetConfirm)) return;
+        try {
+            localStorage.removeItem("chatRules");
+            localStorage.removeItem("customLangs");
+            localStorage.removeItem("curLang");
+            localStorage.removeItem("theme");
+            localStorage.removeItem("chatHistory");
+            localStorage.removeItem("registrations");
+        } catch (e) {}
+
+        userRules = null;
+        customLangs = {};
+        chatLang = "en";
+        document.body.classList.remove("dark");
+        document.getElementById("themeBtn").textContent = "🌙";
+        chatHistory = [{ type: "welcome" }];
+        saveJSON("chatHistory", chatHistory);
+
+        document.getElementById("dirTrig").value = "";
+        document.getElementById("langPanel").style.display = "none";
+
+        setLang("en");
+    }
+
+    /* ---------- Доступ: замок и админ-панель ---------- */
+    const ADMIN_PASS = "admin123"; /* поменяйте на свой пароль */
+
+    let applications = loadJSON("applications", []);
+    if (!Array.isArray(applications)) applications = [];
+    let approvedUsers = loadJSON("approvedUsers", []);
+    if (!Array.isArray(approvedUsers)) approvedUsers = [];
+    let currentUser = null;
+    try { currentUser = localStorage.getItem("currentUser"); } catch (e) {}
+    let clockClicks = 0, clockTimer = null;
+
+    function applyAccess() {
+        const approved = !!currentUser &&
+            approvedUsers.some(u => u.toLowerCase() === currentUser.toLowerCase());
+        const locked = !approved;
+        document.body.classList.toggle("locked", locked);
+        document.getElementById("lockScreen").style.display = locked ? "flex" : "none";
+        document.getElementById("logoutBtn").style.display = locked ? "none" : "inline-block";
+        if (!locked) {
+            const msg = document.getElementById("lockMsg");
+            msg.textContent = "";
+            document.getElementById("lockEmail").value = "";
+        }
+    }
+
+    function updateLockTexts() {
+        const lt = document.getElementById("lockTitle");
+        if (!lt) return;
+        const t = getT(chatLang);
+        lt.textContent = t.lockTitle;
+        document.getElementById("lockHint").textContent = t.lockHint;
+        document.getElementById("lockEmail").placeholder = t.lockPh;
+        document.getElementById("lockEnter").textContent = t.lockEnter;
+        document.getElementById("lockApply").textContent = t.lockApply;
+        document.getElementById("logoutBtn").textContent = t.logoutBtn;
+    }
+
+    function tryLogin() {
+        const t = getT(chatLang);
+        const msg = document.getElementById("lockMsg");
+        const email = document.getElementById("lockEmail").value.trim().toLowerCase();
+        if (!email) { msg.textContent = t.lockEmpty; return; }
+        if (approvedUsers.some(u => u.toLowerCase() === email)) {
+            currentUser = email;
+            try { localStorage.setItem("currentUser", email); } catch (e) {}
+            applyAccess();
+        } else {
+            msg.textContent = t.lockPending;
+        }
+    }
+
+    function submitApplication() {
+        const t = getT(chatLang);
+        const msg = document.getElementById("lockMsg");
+        const email = document.getElementById("lockEmail").value.trim().toLowerCase();
+        if (!email) { msg.textContent = t.lockEmpty; return; }
+        if (applications.indexOf(email) === -1) applications.push(email);
+        saveJSON("applications", applications);
+        msg.textContent = t.lockApplied;
+    }
+
+    /* Открывается 5 быстрыми кликами по часам (на замке — по заголовку) */
+    function clockClick() {
+        clockClicks++;
+        clearTimeout(clockTimer);
+        clockTimer = setTimeout(function () { clockClicks = 0; }, 1500);
+        if (clockClicks >= 5) {
+            clockClicks = 0;
+            const t = getT(chatLang);
+            const pass = prompt(t.adminPassPrompt);
+            if (pass === null) return;
+            if (pass === ADMIN_PASS) {
+                renderAdmin();
+                document.getElementById("adminPanel").style.display = "flex";
+            } else {
+                alert(t.adminDenied);
+            }
+        }
+    }
+
+    function closeAdmin() {
+        document.getElementById("adminPanel").style.display = "none";
+    }
+
+    function renderAdmin() {
+        const t = getT(chatLang);
+        document.getElementById("adminTitle").textContent = t.adminTitle;
+        document.getElementById("adminAddInput").placeholder = t.adminAddPh;
+        document.getElementById("adminAddBtn").textContent = t.adminAddBtn;
+        document.getElementById("adminPendingTitle").textContent = t.adminPendingTitle;
+        document.getElementById("adminApprovedTitle").textContent = t.adminApprovedTitle;
+        document.getElementById("adminCloseBtn").textContent = t.adminClose;
+
+        const pend = document.getElementById("adminPending");
+        pend.innerHTML = "";
+        if (applications.length === 0) {
+            const p = document.createElement("p");
+            p.style.cssText = "font-size:13px; color:var(--muted);";
+            p.textContent = t.adminEmpty;
+            pend.appendChild(p);
+        }
+        applications.forEach(function (email) {
+            const row = document.createElement("div");
+            row.className = "admin-row";
+            const span = document.createElement("span");
+            span.textContent = email;
+            const ok = document.createElement("button");
+            ok.textContent = "Одобрить";
+            ok.onclick = function () {
+                if (approvedUsers.indexOf(email) === -1) approvedUsers.push(email);
+                applications = applications.filter(function (e) { return e !== email; });
+                saveJSON("applications", applications);
+                saveJSON("approvedUsers", approvedUsers);
+                renderAdmin();
+                applyAccess();
+            };
+            const no = document.createElement("button");
+            no.className = "del";
+            no.textContent = "✕";
+            no.onclick = function () {
+                applications = applications.filter(function (e) { return e !== email; });
+                saveJSON("applications", applications);
+                renderAdmin();
+            };
+            row.appendChild(span); row.appendChild(ok); row.appendChild(no);
+            pend.appendChild(row);
+        });
+
+        const appr = document.getElementById("adminApproved");
+        appr.innerHTML = "";
+        if (approvedUsers.length === 0) {
+            const p = document.createElement("p");
+            p.style.cssText = "font-size:13px; color:var(--muted);";
+            p.textContent = t.adminEmpty;
+            appr.appendChild(p);
+        }
+        approvedUsers.forEach(function (email) {
+            const row = document.createElement("div");
+            row.className = "admin-row";
+            const span = document.createElement("span");
+            span.textContent = email;
+            const del = document.createElement("button");
+            del.className = "del";
+            del.textContent = "✕";
+            del.onclick = function () {
+                approvedUsers = approvedUsers.filter(function (u) {
+                    return u.toLowerCase() !== email.toLowerCase();
+                });
+                saveJSON("approvedUsers", approvedUsers);
+                if (currentUser && currentUser.toLowerCase() === email.toLowerCase()) {
+                    currentUser = null;
+                    try { localStorage.removeItem("currentUser"); } catch (e) {}
+                }
+                renderAdmin();
+                applyAccess();
+            };
+            row.appendChild(span); row.appendChild(del);
+            appr.appendChild(row);
+        });
+    }
+
+    function adminAdd() {
+        const v = document.getElementById("adminAddInput").value.trim().toLowerCase();
+        if (!v) return;
+        if (approvedUsers.indexOf(v) === -1) approvedUsers.push(v);
+        saveJSON("approvedUsers", approvedUsers);
+        applications = applications.filter(function (e) { return e !== v; });
+        saveJSON("applications", applications);
+        document.getElementById("adminAddInput").value = "";
+        renderAdmin();
+        applyAccess();
+    }
+
+    function logout() {
+        currentUser = null;
+        try { localStorage.removeItem("currentUser"); } catch (e) {}
+        applyAccess();
+    }
+
+    /* ---------- Инициализация ---------- */
+    (function init() {
+        let theme = "light";
+        try { theme = localStorage.getItem("theme") || "light"; } catch (e) {}
+        if (theme === "dark") {
+            document.body.classList.add("dark");
+            document.getElementById("themeBtn").textContent = "☀️";
+        }
+        let saved = "en";
+        try { saved = localStorage.getItem("curLang") || "en"; } catch (e) {}
+        if (langCodes().indexOf(saved) === -1) saved = "en";
+        setLang(saved);
+        applyAccess();
+    })();
+	
+	function updateClock() {
+      document.getElementById('clock').textContent =
+        new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+	
+	// Контакты: имя и заготовленные ответы бота
+	const contacts = [
+	  { name: 'system', replies: ['Привет! Чем помочь?'] }
+	];
+
+	let currentContact = null;
+
+	function renderContacts() {
+	  const list = document.getElementById('contacts');
+	  list.innerHTML = '';
+	  contacts.forEach(function (c) {
+	    const div = document.createElement('div');
+	    div.className = 'contact' + (c === currentContact ? ' active' : '');
+	    div.textContent = c.name;
+	    div.onclick = function () {
+	      currentContact = c;
+	      document.getElementById('chatTitle').textContent = c.name;
+	      chatHistory = [{ type: 'welcome' }];      // начинаем переписку заново
+	      saveJSON('chatHistory', chatHistory);
+	      renderChat();
+	      renderContacts();                          // перерисовать подсветку
+	    };
+	    list.appendChild(div);
+	  });
+	}
+
+	renderContacts();
+	// Ответы бота по-прежнему берутся из findAnswer() и правил «Справочника»
+    /* Форму регистрации обрабатывает сервис LeadFormCraft внутри iframe */
+</script>
+
+</body>
+</html>
