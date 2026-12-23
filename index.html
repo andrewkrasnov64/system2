@@ -379,98 +379,165 @@
     #regStatus { margin-top: 10px; font-size: 14px; }
     #regStatus.err { color: var(--danger); }
 
-    /* ---------- Замок доступа ---------- */
-    #lockScreen {
-        position: fixed; inset: 0;
-        background: var(--bg); z-index: 100;
-        display: flex; align-items: center; justify-content: center;
+    /* ---------- Замок и админ-панель ---------- */
+    #lockOverlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
-    #lockScreen.hidden, #adminPanel.hidden { display: none; }
-    .lock-box { text-align: center; max-width: 320px; width: 90%; }
-    .lock-box h2 { margin-bottom: 8px; }
-    .lock-box p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+    .lock-box {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px 24px;
+        width: 320px;
+        max-width: 90vw;
+        text-align: center;
+    }
+    .lock-box h2 { margin-bottom: 8px; cursor: pointer; user-select: none; }
+    .lock-box .lock-hint { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     .lock-box input {
-        width: 100%; padding: 8px 10px;
-        border: 1px solid var(--border); border-radius: 6px;
-        background: var(--bg); color: var(--text); margin-bottom: 8px;
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+        margin-bottom: 8px;
     }
     .lock-btn {
-        width: 100%; padding: 8px;
-        background: var(--accent); color: #fff;
-        border: none; border-radius: 6px; cursor: pointer; margin-bottom: 6px;
+        width: 100%;
+        padding: 9px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 6px;
     }
-    .lock-btn.secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
-    #lockStatus { font-size: 13px; min-height: 18px; color: var(--muted); }
-    #lockStatus.ok { color: var(--accent); }
-    #lockStatus.err { color: var(--danger); }
-    #logoutBtn {
-        display: none; background: var(--panel); color: var(--text);
-        border: 1px solid var(--border); border-radius: 6px;
-        padding: 6px 10px; cursor: pointer;
+    .lock-btn.alt { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .lock-msg { font-size: 13px; min-height: 18px; margin-top: 4px; }
+    .lock-msg.err { color: var(--danger); }
+    .lock-msg.ok { color: #2e7d32; }
+    #adminModal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1100;
+        display: none;
+        align-items: center;
+        justify-content: center;
     }
-
-    #adminPanel {
-        position: fixed; inset: 0;
-        background: var(--bg); z-index: 110;
-        overflow-y: auto; padding: 24px;
+    #adminModal.open { display: flex; }
+    .admin-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        width: 520px;
+        max-width: 92vw;
+        max-height: 85vh;
+        overflow-y: auto;
     }
-    .admin-box { max-width: 520px; margin: 0 auto; }
-    .admin-box h2 { margin-bottom: 16px; }
-    .admin-box h3 { font-size: 15px; margin-bottom: 8px; }
+    .admin-box h3 { margin-bottom: 10px; }
+    .admin-box .pass-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .admin-box input {
-        width: 100%; padding: 8px 10px;
-        border: 1px solid var(--border); border-radius: 6px;
-        background: var(--bg); color: var(--text); margin-bottom: 8px;
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
     }
-    .admin-list { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 14px; }
-    .admin-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
-    .admin-item button {
-        background: var(--accent); color: #fff;
-        border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px;
+    .admin-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        margin-bottom: 6px;
+        background: var(--panel);
+        font-size: 14px;
     }
-    .admin-item button.danger { background: none; border: 1px solid var(--danger); color: var(--danger); }
-    .admin-empty { color: var(--muted); font-size: 13px; }
+    .admin-row .mail { word-break: break-all; }
+    .admin-row button {
+        border: none;
+        border-radius: 6px;
+        padding: 5px 12px;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+        white-space: nowrap;
+    }
+    .admin-row button.del { background: var(--danger); }
+    .admin-sec { margin-bottom: 16px; }
+    .admin-sec h4 { margin-bottom: 6px; font-size: 14px; }
+    .admin-add { display: flex; gap: 8px; margin-top: 6px; }
+    #logoutBtn {
+        display: none;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+    }
 </style>
 </head>
 
 <body>
 
-<!-- Замок доступа -->
-<div id="lockScreen">
+<!-- ---------- Замок ---------- -->
+<div id="lockOverlay">
     <div class="lock-box">
         <h2 id="lockTitle">Закрытая зона</h2>
-        <p id="lockHint">Введите почту...</p>
-        <input type="email" id="lockEmail">
-        <button class="lock-btn" id="lockEnterBtn" onclick="lockLogin()">Войти</button>
-        <button class="lock-btn secondary" id="lockApplyBtn" onclick="lockApply()">Подать заявку</button>
-        <div id="lockStatus"></div>
+        <p class="lock-hint" id="lockHint">Введите почту, указанную при регистрации</p>
+        <input type="email" id="lockEmail" placeholder="Почта">
+        <button class="lock-btn" id="lockEnterBtn" onclick="lockEnter()">Войти</button>
+        <button class="lock-btn alt" id="lockApplyBtn" onclick="lockApply()">Подать заявку</button>
+        <div class="lock-msg" id="lockMsg"></div>
     </div>
 </div>
 
-<!-- Админ-панель -->
-<div id="adminPanel" class="hidden">
+<!-- ---------- Админ-панель ---------- -->
+<div id="adminModal">
     <div class="admin-box">
-        <h2 id="adminTitle">Админ-панель</h2>
-        <div class="admin-list">
-            <h3 id="adminReqTitle">Заявки на одобрение</h3>
-            <div id="adminReqList"></div>
+        <h3>Админ-панель</h3>
+        <div id="adminPassRow" class="pass-row">
+            <input type="password" id="adminPass" placeholder="Пароль администратора">
+            <button class="lock-btn" style="width:auto; margin:0;" onclick="adminLogin()">Войти</button>
         </div>
-        <div class="admin-list">
-            <h3 id="adminApprTitle">Одобренные пользователи</h3>
-            <div id="adminApprList"></div>
+        <div id="adminContent" style="display:none">
+            <div class="admin-sec">
+                <h4>Заявки на одобрение</h4>
+                <div id="adminRequests"></div>
+            </div>
+            <div class="admin-sec">
+                <h4>Одобренные пользователи</h4>
+                <div id="adminApproved"></div>
+                <div class="admin-add">
+                    <input type="email" id="adminNewEmail" placeholder="Добавить почту вручную">
+                    <button class="lock-btn" style="width:auto; margin:0;" onclick="adminAddManual()">Добавить</button>
+                </div>
+            </div>
+            <button class="lock-btn alt" onclick="closeAdmin()">Закрыть</button>
         </div>
-        <input type="email" id="adminAddEmail">
-        <button class="lock-btn" id="adminAddBtn" onclick="adminAdd()">Добавить вручную</button>
-        <button class="lock-btn secondary" id="adminCloseBtn" onclick="adminClose()">Закрыть</button>
     </div>
 </div>
+
 
 <div id="clock">00:00:00</div>
 
 <header>
     <div id="langButtons"></div>
     <button id="themeBtn" onclick="toggleTheme()">🌙</button>
-    <button id="logoutBtn" onclick="lockLogout()">Выйти</button>
+    <button id="logoutBtn" onclick="logout()">Выйти</button>
 </header>
 
 <!-- Панель добавления языка -->
@@ -553,6 +620,285 @@
 </div>
 
 <script>
+
+    /* ---------- Доступ через Firebase ---------- */
+    const DB_URL = "https://system-73248-default-rtdb.europe-west1.firebasedatabase.app";
+    const ADMIN_PASS = "admin123";
+    let adminMode = false;
+
+    const LOCK_I18N = {
+        ru: {
+            lockTitle: "Закрытая зона",
+            lockHint: "Введите почту, указанную при регистрации",
+            lockPh: "Почта",
+            enter: "Войти",
+            apply: "Подать заявку",
+            applyDone: "Заявка отправлена. Ждите одобрения.",
+            applyFail: "Не удалось отправить заявку. Проверьте связь.",
+            noAccess: "Эта почта пока не одобрена.",
+            errMail: "Введите корректную почту.",
+            logout: "Выйти",
+            adminTitle: "Админ-панель",
+            adminPassPh: "Пароль администратора",
+            adminLogin: "Войти",
+            adminWrong: "Неверный пароль.",
+            requests: "Заявки на одобрение",
+            approvedList: "Одобренные пользователи",
+            approveBtn: "Одобрить",
+            revokeBtn: "Отозвать",
+            addPh: "Добавить почту вручную",
+            addBtn: "Добавить",
+            close: "Закрыть",
+            empty: "Пусто",
+            added: "Почта добавлена.",
+            badMail: "Некорректная почта.",
+            dbFail: "Нет связи с базой."
+        },
+        en: {
+            lockTitle: "Restricted area",
+            lockHint: "Enter the email you registered with",
+            lockPh: "Email",
+            enter: "Enter",
+            apply: "Request access",
+            applyDone: "Request sent. Wait for approval.",
+            applyFail: "Could not send the request. Check connection.",
+            noAccess: "This email is not approved yet.",
+            errMail: "Enter a valid email.",
+            logout: "Log out",
+            adminTitle: "Admin panel",
+            adminPassPh: "Admin password",
+            adminLogin: "Enter",
+            adminWrong: "Wrong password.",
+            requests: "Access requests",
+            approvedList: "Approved users",
+            approveBtn: "Approve",
+            revokeBtn: "Revoke",
+            addPh: "Add email manually",
+            addBtn: "Add",
+            close: "Close",
+            empty: "Empty",
+            added: "Email added.",
+            badMail: "Invalid email.",
+            dbFail: "No connection to the database."
+        }
+    };
+
+    function lockT() {
+        const c = LOCK_I18N[chatLang] || LOCK_I18N.en;
+        const custom = (customLangs[chatLang] || {});
+        if (chatLang !== "ru" && chatLang !== "en") return LOCK_I18N.en;
+        return c;
+    }
+
+    function dbEmailKey(email) {
+        return String(email).toLowerCase().trim().replace(/[.#$\[\]]/g, "_");
+    }
+
+    async function dbGet(path) {
+        const r = await fetch(DB_URL + path + ".json");
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+    }
+    async function dbPut(path, val) {
+        const r = await fetch(DB_URL + path + ".json", { method: "PUT", body: JSON.stringify(val) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return true;
+    }
+    async function dbPatch(path, obj) {
+        const r = await fetch(DB_URL + path + ".json", { method: "PATCH", body: JSON.stringify(obj) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return true;
+    }
+    async function dbDelete(path) {
+        const r = await fetch(DB_URL + path + ".json", { method: "DELETE" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return true;
+    }
+
+    function applyLockTexts() {
+        const t = lockT();
+        document.getElementById("lockTitle").textContent = t.lockTitle;
+        document.getElementById("lockHint").textContent = t.lockHint;
+        document.getElementById("lockEmail").placeholder = t.lockPh;
+        document.getElementById("lockEnterBtn").textContent = t.enter;
+        document.getElementById("lockApplyBtn").textContent = t.apply;
+        document.getElementById("logoutBtn").textContent = t.logout;
+        document.getElementById("adminModal").querySelector("h3").textContent = t.adminTitle;
+        document.getElementById("adminPass").placeholder = t.adminPassPh;
+        document.querySelector("#adminPassRow button").textContent = t.adminLogin;
+        document.querySelector("#adminModal .admin-sec:nth-of-type(1) h4").textContent = t.requests;
+        document.querySelector("#adminModal .admin-sec:nth-of-type(2) h4").textContent = t.approvedList;
+        document.getElementById("adminNewEmail").placeholder = t.addPh;
+        document.querySelector("#adminModal .admin-add button").textContent = t.addBtn;
+        document.querySelector("#adminModal .admin-box > button").textContent = t.close;
+    }
+
+    async function applyAccess() {
+        let session = null;
+        try { session = localStorage.getItem("wgSession"); } catch (e) {}
+        if (session) {
+            try {
+                const approved = await dbGet("/approved");
+                if (approved && approved[dbEmailKey(session)]) {
+                    document.getElementById("lockOverlay").style.display = "none";
+                    document.getElementById("logoutBtn").style.display = "inline-block";
+                    return;
+                }
+            } catch (e) { /* база недоступна — остаёмся под замком */ }
+        }
+        document.getElementById("lockOverlay").style.display = "flex";
+        document.getElementById("logoutBtn").style.display = "none";
+    }
+
+    function lockMsg(text, cls) {
+        const el = document.getElementById("lockMsg");
+        el.textContent = text;
+        el.className = "lock-msg " + (cls || "");
+    }
+
+    function validEmail(e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
+
+    async function lockEnter() {
+        const t = lockT();
+        const email = document.getElementById("lockEmail").value.trim().toLowerCase();
+        if (!validEmail(email)) { lockMsg(t.errMail, "err"); return; }
+        try {
+            const approved = await dbGet("/approved");
+            if (approved && approved[dbEmailKey(email)]) {
+                try { localStorage.setItem("wgSession", email); } catch (e) {}
+                await applyAccess();
+            } else {
+                lockMsg(t.noAccess, "err");
+            }
+        } catch (e) {
+            lockMsg(t.dbFail, "err");
+        }
+    }
+
+    async function lockApply() {
+        const t = lockT();
+        const email = document.getElementById("lockEmail").value.trim().toLowerCase();
+        if (!validEmail(email)) { lockMsg(t.errMail, "err"); return; }
+        try {
+            await dbPatch("/requests", { [dbEmailKey(email)]: { email: email, date: new Date().toISOString() } });
+            lockMsg(t.applyDone, "ok");
+        } catch (e) {
+            lockMsg(t.applyFail, "err");
+        }
+    }
+
+    function logout() {
+        try { localStorage.removeItem("wgSession"); } catch (e) {}
+        document.getElementById("lockEmail").value = "";
+        lockMsg("", "");
+        document.getElementById("lockOverlay").style.display = "flex";
+        document.getElementById("logoutBtn").style.display = "none";
+    }
+
+    /* ---------- Админ-панель ---------- */
+    function openAdmin() { document.getElementById("adminModal").classList.add("open"); }
+    function closeAdmin() { document.getElementById("adminModal").classList.remove("open"); }
+
+    function adminLogin() {
+        const t = lockT();
+        if (document.getElementById("adminPass").value === ADMIN_PASS) {
+            adminMode = true;
+            document.getElementById("adminPassRow").style.display = "none";
+            document.getElementById("adminContent").style.display = "block";
+            renderAdmin();
+        } else {
+            lockMsg(t.adminWrong, "err");
+        }
+    }
+
+    async function renderAdmin() {
+        const t = lockT();
+        const reqBox = document.getElementById("adminRequests");
+        const appBox = document.getElementById("adminApproved");
+        reqBox.innerHTML = "";
+        appBox.innerHTML = "";
+        try {
+            const requests = await dbGet("/requests") || {};
+            const approved = await dbGet("/approved") || {};
+
+            const reqKeys = Object.keys(requests);
+            if (reqKeys.length === 0) {
+                reqBox.innerHTML = '<div class="admin-row"><span class="mail">' + t.empty + '</span></div>';
+            }
+            reqKeys.forEach(key => {
+                const email = (requests[key] && requests[key].email) || key;
+                const row = document.createElement("div");
+                row.className = "admin-row";
+                const span = document.createElement("span");
+                span.className = "mail";
+                span.textContent = email;
+                const btn = document.createElement("button");
+                btn.textContent = t.approveBtn;
+                btn.onclick = async () => {
+                    try {
+                        await dbPatch("/approved", { [key]: email });
+                        await dbDelete("/requests/" + key);
+                        renderAdmin();
+                    } catch (e) { alert(t.dbFail); }
+                };
+                row.appendChild(span);
+                row.appendChild(btn);
+                reqBox.appendChild(row);
+            });
+
+            const appKeys = Object.keys(approved);
+            if (appKeys.length === 0) {
+                appBox.innerHTML = '<div class="admin-row"><span class="mail">' + t.empty + '</span></div>';
+            }
+            appKeys.forEach(key => {
+                const email = approved[key];
+                const row = document.createElement("div");
+                row.className = "admin-row";
+                const span = document.createElement("span");
+                span.className = "mail";
+                span.textContent = email;
+                const btn = document.createElement("button");
+                btn.className = "del";
+                btn.textContent = t.revokeBtn;
+                btn.onclick = async () => {
+                    try {
+                        await dbDelete("/approved/" + key);
+                        renderAdmin();
+                    } catch (e) { alert(t.dbFail); }
+                };
+                row.appendChild(span);
+                row.appendChild(btn);
+                appBox.appendChild(row);
+            });
+        } catch (e) {
+            reqBox.innerHTML = '<div class="admin-row"><span class="mail">' + t.dbFail + '</span></div>';
+        }
+    }
+
+    async function adminAddManual() {
+        const t = lockT();
+        const email = document.getElementById("adminNewEmail").value.trim().toLowerCase();
+        if (!validEmail(email)) { alert(t.badMail); return; }
+        try {
+            await dbPatch("/approved", { [dbEmailKey(email)]: email });
+            document.getElementById("adminNewEmail").value = "";
+            alert(t.added);
+            renderAdmin();
+        } catch (e) { alert(t.dbFail); }
+    }
+
+    /* Открытие админки: 5 кликов по часам или по заголовку замка */
+    let adminClicks = 0, adminClickTimer = null;
+    function adminClickHandler() {
+        adminClicks++;
+        clearTimeout(adminClickTimer);
+        adminClickTimer = setTimeout(() => { adminClicks = 0; }, 2000);
+        if (adminClicks >= 5) {
+            adminClicks = 0;
+            openAdmin();
+        }
+    }
+
     /* ---------- Хранилище ---------- */
     function loadJSON(key, def) {
         try {
@@ -563,182 +909,6 @@
     }
     function saveJSON(key, val) {
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-    }
-
-    /* ---------- Доступ через Firebase ---------- */
-    const DB_URL = "https://system-73248-default-rtdb.europe-west1.firebasedatabase.app";
-    const ADMIN_PASS = "admin123";
-
-    function emailKey(e) {
-        return e.toLowerCase().replace(/[.#$/\[\]]/g, "_");
-    }
-
-    function dbGet(path, cb) {
-        fetch(DB_URL + path + ".json")
-            .then(function (r) { return r.json(); })
-            .then(cb)
-            .catch(function () { cb(null); });
-    }
-    function dbSet(path, val, cb) {
-        fetch(DB_URL + path + ".json", { method: "PUT", body: JSON.stringify(val) })
-            .then(function (r) { return r.json(); })
-            .then(function (v) { if (cb) cb(v); })
-            .catch(function () { if (cb) cb(null); });
-    }
-    function dbRemove(path) {
-        fetch(DB_URL + path + ".json", { method: "DELETE" });
-    }
-
-    function showLock(msg, ok) {
-        document.getElementById("lockScreen").classList.remove("hidden");
-        document.getElementById("logoutBtn").style.display = "none";
-        const st = document.getElementById("lockStatus");
-        st.textContent = msg || "";
-        st.className = ok ? "ok" : (msg ? "err" : "");
-    }
-
-    function openSite() {
-        document.getElementById("lockScreen").classList.add("hidden");
-        document.getElementById("adminPanel").classList.add("hidden");
-        document.getElementById("logoutBtn").style.display = "inline-block";
-    }
-
-    function checkAccess() {
-        let saved = null;
-        try { saved = localStorage.getItem("accessEmail"); } catch (e) {}
-        if (!saved) { showLock(); return; }
-        dbGet("/approved", function (data) {
-            if (data === null) { showLock(getT(chatLang).lockDbErr, false); return; }
-            if (data && data[emailKey(saved)]) {
-                openSite();
-            } else {
-                showLock(getT(chatLang).lockDenied, false);
-            }
-        });
-    }
-
-    function lockLogin() {
-        const email = document.getElementById("lockEmail").value.trim().toLowerCase();
-        if (!email) { showLock(getT(chatLang).lockNeedEmail, false); return; }
-        try { localStorage.setItem("accessEmail", email); } catch (e) {}
-        dbGet("/approved", function (data) {
-            if (data === null) { showLock(getT(chatLang).lockDbErr, false); return; }
-            if (data && data[emailKey(email)]) {
-                openSite();
-            } else {
-                showLock(getT(chatLang).lockDenied, false);
-            }
-        });
-    }
-
-    function lockApply() {
-        const email = document.getElementById("lockEmail").value.trim().toLowerCase();
-        if (!email) { showLock(getT(chatLang).lockNeedEmail, false); return; }
-        dbSet("/requests/" + emailKey(email), new Date().toISOString(), function (v) {
-            if (v === null) { showLock(getT(chatLang).lockDbErr, false); return; }
-            showLock(getT(chatLang).lockWait, true);
-        });
-    }
-
-    function lockLogout() {
-        try { localStorage.removeItem("accessEmail"); } catch (e) {}
-        showLock();
-    }
-
-    /* ---------- Админ-панель ---------- */
-    let adminClicks = 0, adminClickTimer = null;
-    function adminPing() {
-        adminClicks++;
-        if (adminClickTimer) clearTimeout(adminClickTimer);
-        adminClickTimer = setTimeout(function () { adminClicks = 0; }, 1500);
-        if (adminClicks >= 5) {
-            adminClicks = 0;
-            const pass = prompt(getT(chatLang).adminPass);
-            if (pass === ADMIN_PASS) adminOpen();
-        }
-    }
-
-    function adminOpen() {
-        document.getElementById("adminPanel").classList.remove("hidden");
-        renderAdmin();
-    }
-    function adminClose() {
-        document.getElementById("adminPanel").classList.add("hidden");
-    }
-
-    function renderAdmin() {
-        const t = getT(chatLang);
-        document.getElementById("adminTitle").textContent = t.adminTitle;
-        document.getElementById("adminReqTitle").textContent = t.adminRequests;
-        document.getElementById("adminApprTitle").textContent = t.adminApproved;
-        document.getElementById("adminAddBtn").textContent = t.adminAdd;
-        document.getElementById("adminCloseBtn").textContent = t.adminClose;
-
-        const reqList = document.getElementById("adminReqList");
-        const apprList = document.getElementById("adminApprList");
-        reqList.innerHTML = "";
-        apprList.innerHTML = "";
-
-        dbGet("", function (data) {
-            if (data === null) return;
-            const reqs = (data && data.requests) || {};
-            const appr = (data && data.approved) || {};
-
-            const reqKeys = Object.keys(reqs);
-            if (!reqKeys.length) {
-                reqList.innerHTML = '<div class="admin-empty">' + t.adminEmpty + "</div>";
-            } else {
-                reqKeys.forEach(function (k) {
-                    const row = document.createElement("div");
-                    row.className = "admin-item";
-                    const span = document.createElement("span");
-                    span.textContent = k.replace(/_/g, ".");
-                    const btn = document.createElement("button");
-                    btn.textContent = t.adminApprove;
-                    btn.onclick = function () {
-                        dbSet("/approved/" + k, true, function (v) {
-                            if (v !== null) dbRemove("/requests/" + k);
-                            renderAdmin();
-                        });
-                    };
-                    row.appendChild(span);
-                    row.appendChild(btn);
-                    reqList.appendChild(row);
-                });
-            }
-
-            const apprKeys = Object.keys(appr);
-            if (!apprKeys.length) {
-                apprList.innerHTML = '<div class="admin-empty">' + t.adminEmpty + "</div>";
-            } else {
-                apprKeys.forEach(function (k) {
-                    const row = document.createElement("div");
-                    row.className = "admin-item";
-                    const span = document.createElement("span");
-                    span.textContent = k.replace(/_/g, ".");
-                    const btn = document.createElement("button");
-                    btn.className = "danger";
-                    btn.textContent = "\u2715";
-                    btn.onclick = function () {
-                        dbRemove("/approved/" + k);
-                        renderAdmin();
-                    };
-                    row.appendChild(span);
-                    row.appendChild(btn);
-                    apprList.appendChild(row);
-                });
-            }
-        });
-    }
-
-    function adminAdd() {
-        const email = document.getElementById("adminAddEmail").value.trim().toLowerCase();
-        if (!email) return;
-        dbSet("/approved/" + emailKey(email), true, function (v) {
-            if (v === null) return;
-            document.getElementById("adminAddEmail").value = "";
-            renderAdmin();
-        });
     }
 
     /* ---------- Языки ---------- */
@@ -791,24 +961,7 @@
             regErrPass:  "Пароли не совпадают.",
             regErrAgree: "Нужно согласие на обработку персональных данных.",
             regOk:       "Откроется почтовая программа — отправьте письмо, чтобы завершить регистрацию.",
-            regSubject:  "Регистрация: ",
-            lockTitle:   "Закрытая зона",
-            lockHint:    "Введите почту...",
-            lockNeedEmail: "Введите почту.",
-            lockEnter:   "Войти",
-            lockApply:   "Подать заявку",
-            lockWait:    "Заявка отправлена. Ожидайте одобрения администратора.",
-            lockDenied:  "Эта почта пока не одобрена.",
-            lockDbErr:   "Нет связи с базой данных. Проверьте адрес базы или подключение.",
-            logout:      "Выйти",
-            adminTitle:  "Админ-панель",
-            adminPass:   "Пароль администратора:",
-            adminRequests: "Заявки на одобрение",
-            adminApproved: "Одобренные пользователи",
-            adminApprove:  "Одобрить",
-            adminAdd:      "Добавить вручную",
-            adminClose:    "Закрыть",
-            adminEmpty:    "Пусто"
+            regSubject:  "Регистрация: "
         },
         en: {
             name: "English",
@@ -853,24 +1006,7 @@
             regErrPass:  "Passwords do not match.",
             regErrAgree: "Consent to data processing is required.",
             regOk:       "Your mail program will open — send the letter to complete the registration.",
-            regSubject:  "Registration: ",
-            lockTitle:   "Restricted area",
-            lockHint:    "Enter your email...",
-            lockNeedEmail: "Enter your email.",
-            lockEnter:   "Sign in",
-            lockApply:   "Request access",
-            lockWait:    "Request sent. Waiting for the administrator's approval.",
-            lockDenied:  "This email has not been approved yet.",
-            lockDbErr:   "Cannot reach the database. Check the database URL or your connection.",
-            logout:      "Sign out",
-            adminTitle:  "Admin panel",
-            adminPass:   "Administrator password:",
-            adminRequests: "Access requests",
-            adminApproved: "Approved users",
-            adminApprove:  "Approve",
-            adminAdd:      "Add manually",
-            adminClose:    "Close",
-            adminEmpty:    "Empty"
+            regSubject:  "Registration: "
         }
     };
 
@@ -993,11 +1129,6 @@
         document.getElementById("resetHint").textContent = t.resetHint;
         document.getElementById("tabReg").textContent       = t.tabReg;
         document.getElementById("regTitle").textContent      = t.regTitle;
-        document.getElementById("lockTitle").textContent     = t.lockTitle;
-        document.getElementById("lockHint").textContent      = t.lockHint;
-        document.getElementById("lockEnterBtn").textContent  = t.lockEnter;
-        document.getElementById("lockApplyBtn").textContent  = t.lockApply;
-        document.getElementById("logoutBtn").textContent     = t.logout;
 
         renderRespFields();
         renderDir();
@@ -1240,11 +1371,13 @@
         try { saved = localStorage.getItem("curLang") || "en"; } catch (e) {}
         if (langCodes().indexOf(saved) === -1) saved = "en";
         setLang(saved);
-
-        document.getElementById("clock").onclick = adminPing;
-        document.getElementById("lockTitle").onclick = adminPing;
-        checkAccess();
     })();
+
+    document.getElementById("clock").addEventListener("click", adminClickHandler);
+    document.getElementById("lockTitle").addEventListener("click", adminClickHandler);
+    applyLockTexts();
+    applyAccess();
+
 	
 	function updateClock() {
       document.getElementById('clock').textContent =
